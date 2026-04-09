@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Stone Paper Scissors</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  color: white;
+}
+
+h1 { margin-top: 20px; }
+
+button {
+  padding: 12px 20px;
+  margin: 10px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.1);
+  background: orange;
+  color: black;
+}
+
+.choices { margin: 20px; }
+
+.result {
+  font-size: 22px;
+  margin: 20px;
+  min-height: 40px;
+}
+
+.score {
+  font-size: 18px;
+  margin-top: 10px;
+}
+
+.mode {
+  margin-top: 15px;
+}
+
+@media(max-width:600px){
+  button { width: 80%; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🪨 Stone 🧻 Paper ✂️ Scissors</h1>
+
+<div class="mode">
+  <button onclick="setMode('ai')">Play vs AI</button>
+  <button onclick="setMode('multi')">Multiplayer</button>
+  <button onclick="resetGame()">Reset</button>
+</div>
+
+<div class="choices">
+  <button onclick="play('stone')">🪨</button>
+  <button onclick="play('paper')">🧻</button>
+  <button onclick="play('scissors')">✂️</button>
+</div>
+
+<div class="result" id="result">Choose your move!</div>
+
+<div class="score">
+  Player 1: <span id="p1">0</span> |
+  Player 2/AI: <span id="p2">0</span>
+</div>
+
+<script>
+let p1 = 0, p2 = 0;
+let mode = "ai";
+let playerHistory = { stone:0, paper:0, scissors:0 };
+let round = 0;
+let maxRounds = 5;
+let tempChoice = null;
+
+// 🔊 Sounds
+const winSound = new Audio("https://www.soundjay.com/button/sounds/button-4.mp3");
+const loseSound = new Audio("https://www.soundjay.com/button/sounds/button-10.mp3");
+const drawSound = new Audio("https://www.soundjay.com/button/sounds/button-3.mp3");
+const clickSound = new Audio("https://www.soundjay.com/button/sounds/button-16.mp3");
+
+function setMode(m){
+  mode = m;
+  resetGame();
+}
+
+function getAIChoice() {
+  // find most frequent user move
+  let maxMove = Object.keys(playerHistory).reduce((a,b)=>
+    playerHistory[a] > playerHistory[b] ? a : b
+  );
+
+  // AI counters it
+  if(maxMove === 'stone') return 'paper';
+  if(maxMove === 'paper') return 'scissors';
+  return 'stone';
+}
+
+function play(choice){
+  clickSound.play();
+
+  if(mode === "multi"){
+    if(!tempChoice){
+      tempChoice = choice;
+      document.getElementById("result").innerText = "Player 2 turn!";
+      return;
+    } else {
+      resolve(tempChoice, choice);
+      tempChoice = null;
+    }
+  } else {
+    playerHistory[choice]++;
+    let aiChoice = getAIChoice();
+    resolve(choice, aiChoice);
+  }
+}
+
+function resolve(c1, c2){
+  round++;
+
+  let text = "";
+
+  if(c1 === c2){
+    text = "😐 Draw!";
+    drawSound.play();
+  }
+  else if(
+    (c1==='stone' && c2==='scissors') ||
+    (c1==='paper' && c2==='stone') ||
+    (c1==='scissors' && c2==='paper')
+  ){
+    p1++;
+    text = `🎉 Player 1 Wins (${c1} beats ${c2})`;
+    winSound.play();
+  } else {
+    p2++;
+    text = `💻 Player 2 Wins (${c2} beats ${c1})`;
+    loseSound.play();
+  }
+
+  document.getElementById("result").innerText = text;
+  document.getElementById("p1").innerText = p1;
+  document.getElementById("p2").innerText = p2;
+
+  if(round >= maxRounds){
+    setTimeout(endGame, 500);
+  }
+}
+
+function endGame(){
+  let final = "";
+
+  if(p1 > p2) final = "🏆 Player 1 Wins Tournament!";
+  else if(p2 > p1) final = "🏆 Player 2 Wins Tournament!";
+  else final = "🤝 It's a Tie Tournament!";
+
+  document.getElementById("result").innerText = final;
+}
+
+function resetGame(){
+  p1 = 0;
+  p2 = 0;
+  round = 0;
+  tempChoice = null;
+  playerHistory = { stone:0, paper:0, scissors:0 };
+
+  document.getElementById("p1").innerText = 0;
+  document.getElementById("p2").innerText = 0;
+  document.getElementById("result").innerText = "New Game Started!";
+}
+</script>
+
+</body>
+</html>
